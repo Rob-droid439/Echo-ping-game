@@ -1,0 +1,76 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/pause_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/controls_overlay.tscn" id="2"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.005, 0.004, 0.015, 0.78)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(560, 0)
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 30
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin"]
+theme_override_constants/separation = 10
+
+[node name="Kicker" type="Label" parent="Center/Panel/Margin/VBox"]
+text = "// SYSTEM HALT"
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/VBox"]
+theme_override_font_sizes/font_size = 56
+text = "PAUSE"
+
+[node name="Sub" type="Label" parent="Center/Panel/Margin/VBox"]
+text = "Signal angehalten. Die Stadt wartet nicht."
+
+[node name="Rule" type="ColorRect" parent="Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(96, 2)
+size_flags_horizontal = 0
+
+[node name="Stats" type="Label" parent="Center/Panel/Margin/VBox"]
+text = "ZEIT 0:00   ·   KONTAKTE 0   ·   PING +0/7"
+
+[node name="Gap" type="Control" parent="Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 8)
+
+[node name="Resume" type="Button" parent="Center/Panel/Margin/VBox"]
+text = "FORTSETZEN      ›"
+
+[node name="Reload" type="Button" parent="Center/Panel/Margin/VBox"]
+text = "LEVEL NEU LADEN"
+
+[node name="Controls" type="Button" parent="Center/Panel/Margin/VBox"]
+text = "STEUERUNG"
+
+[node name="MainMenu" type="Button" parent="Center/Panel/Margin/VBox"]
+text = "HAUPTMENÜ"
+
+[node name="Quit" type="Button" parent="Center/Panel/Margin/VBox"]
+text = "BEENDEN"
+
+[node name="Footer" type="Label" parent="Center/Panel/Margin/VBox"]
+text = "ESC FORTSETZEN"
+
+[node name="ControlsOverlay" parent="." instance=ExtResource("2")]

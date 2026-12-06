@@ -17,6 +17,7 @@ var _sfx: AudioStreamPlayer
 @onready var _stats: Label = $Center/Panel/Margin/VBox/Stats
 @onready var _restart: Button = $Center/Panel/Margin/VBox/Restart
 @onready var _replay: Button = $Center/Panel/Margin/VBox/Replay
+@onready var _main_menu: Button = $Center/Panel/Margin/VBox/MainMenu
 
 
 func _ready() -> void:
@@ -28,8 +29,10 @@ func _ready() -> void:
 	MS.style_text(_stats, 16)
 	MS.style_button(_restart, true)
 	MS.style_button(_replay, false)
+	MS.style_button(_main_menu, false)
 	_restart.pressed.connect(_on_restart)
 	_replay.pressed.connect(_on_replay)
+	_main_menu.pressed.connect(_on_main_menu)
 	_sfx = AudioStreamPlayer.new()
 	_sfx.stream = SFX_WON
 	add_child(_sfx)
@@ -69,3 +72,9 @@ func _on_replay() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_tree().reload_current_scene()
+
+
+func _on_main_menu() -> void:
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

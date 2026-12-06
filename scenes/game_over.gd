@@ -15,6 +15,7 @@ var _sfx: AudioStreamPlayer
 @onready var _sub: Label = $Center/Panel/Margin/VBox/Sub
 @onready var _retry: Button = $Center/Panel/Margin/VBox/Retry
 @onready var _reload: Button = $Center/Panel/Margin/VBox/Reload
+@onready var _main_menu: Button = $Center/Panel/Margin/VBox/MainMenu
 
 
 func _ready() -> void:
@@ -25,8 +26,10 @@ func _ready() -> void:
 	MS.style_text(_sub, 18)
 	MS.style_button(_retry, true)
 	MS.style_button(_reload, false)
+	MS.style_button(_main_menu, false)
 	_retry.pressed.connect(_on_retry)
 	_reload.pressed.connect(_on_reload)
+	_main_menu.pressed.connect(_on_main_menu)
 	_sfx = AudioStreamPlayer.new()
 	_sfx.stream = SFX_OVER
 	add_child(_sfx)
@@ -56,6 +59,12 @@ func _on_reload() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_tree().reload_current_scene()
+
+
+func _on_main_menu() -> void:
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
 func _restart_quick() -> void:

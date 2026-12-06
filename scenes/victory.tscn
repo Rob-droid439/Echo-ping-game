@@ -45,8 +45,12 @@ horizontal_alignment = 1
 
 [node name="Restart" type="Button" parent="Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(260, 44)
-text = "Nochmal spielen"
+text = "NOCHMAL SPIELEN"
 
 [node name="Replay" type="Button" parent="Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(260, 44)
-text = "Level 2 wiederholen"
+text = "LEVEL 2 WIEDERHOLEN"
+
+[node name="MainMenu" type="Button" parent="Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(260, 44)
+text = "HAUPTMENÜ"

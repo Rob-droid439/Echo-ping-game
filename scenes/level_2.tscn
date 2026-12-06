@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/victory.tscn" id="9_6cvei"]
 [ext_resource type="NavigationMesh" path="res://assets/nav/L2_navmesh.tres" id="10_nav"]
 [ext_resource type="Script" uid="uid://4xc3osg0at57" path="res://scenes/lamp_lights.gd" id="11_hey2k"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="12_pause"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_exit"]
 size = Vector3(1, 4, 3.6)
@@ -56,6 +57,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0.78, 88.4)
 [node name="GameOver" parent="." unique_id=99754736 instance=ExtResource("8_ne2mo")]
 
 [node name="Victory" parent="." unique_id=2039574881 instance=ExtResource("9_6cvei")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("12_pause")]
 
 [node name="NavRegion" type="NavigationRegion3D" parent="." unique_id=-1576685468]
 navigation_mesh = ExtResource("10_nav")
