@@ -10,8 +10,8 @@ Architecture:
   LevelTransition, Walking_Idle) + `src/assets/Musik/` (MenuAmbiente).
   Zielpfad im Repo: `assets/audio/` (wav → LFS, s. `.gitattributes`).
 - Godot 4.7 (Forward Plus, Jolt Physics, D3D12) + Blender 5.2 (`Cartograph 3D.blend`
-  liegt NICHT im Repo, sondern auf dem Desktop). Main scene `scenes/main_menu.tscn`
-  (Start → Level 1), Levels `scenes/level_1|2.tscn`.
+  liegt NICHT im Repo, sondern unter `D:\Dev\Games\EchoCartograph_Source\blender\`).
+  Main scene `scenes/main_menu.tscn` (Start → Level 1), Levels `scenes/level_1|2.tscn`.
 - Gameplay scripts (`scenes/`): `player.gd` (Third-Person + SpringArm + `E`-Ping,
   Cinematic-Lock/-Kamera), `droid_ai.gd` (Enemy-KI), `sonar_ping.gd`
   (`active_ping`), `ping_powerup.gd` + `run_state.gd` (max 7 Stacks,
@@ -70,7 +70,8 @@ Architecture:
  Projekt (keine MCP-Screenshots/Inputs im Live-Run); visuelle Abnahme ersatz-
  weise via Blender-Viewport oder Editor.
 -Blender-MCP: Node-Lookup per Typ statt Name (nicht-englische UI), keine
- Enum-Ids raten, `Cartograph 3D.blend` liegt unter `C:\Users\rober\Desktop\`.
+ Enum-Ids raten, `Cartograph 3D.blend` liegt unter
+ `D:\Dev\Games\EchoCartograph_Source\blender\`.
  Godot↔Blender-Koordinaten: Godot (x,y,z) ↔ Blender (x,-z,y).
 -Headless-Verify ist billig (~1–2 Min) und hat echte Bugs gefunden
  (invertierter Guard, Szenen-Bloat) — trotz "dont test" bei KI-/Physik-/

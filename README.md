@@ -195,7 +195,9 @@ Naming in Blender drives the glTF import, no manual work in Godot:
 
 Export from `Cartograph 3D.blend` (selection per level collection, minus
 `L1_Volume` fog helper which must stay out) to `assets/maps/EchoCart_L1.glb` /
-`EchoCart_L2.glb`. L1 buildings walkable (hollow ground floor), L2 buildings
+`EchoCart_L2.glb`. Blender-Quelle + Generatoren:
+`D:\Dev\Games\EchoCartograph_Source\blender\` (siehe dortige `README.md`).
+L1 buildings walkable (hollow ground floor), L2 buildings
 backdrop (2 m slabs), ruins walkable.
 Layout pass 2026-09-24 (Blender-measured): L1 spawn→M1 corridor cleared —
 `BrokenSlab_0` cluster (24,-19)→(24,-23.5), `DebrisPile_0` (20,-20)→(18,-25),
