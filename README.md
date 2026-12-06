@@ -1,4 +1,4 @@
-# Echo-ping-game — 3D Cartograph Game
+# Echo Cartograph — 3D Cartograph Game
 
 Description:
 ------------
@@ -14,7 +14,41 @@ packaged in a game with many levels and great graphics.
 
 Port des Java-2D-Originals (`IT Projekt RobertSchmauz Cratgograph`):
 Sonar-Ping als Kernmechanik, Droiden als Gegner, Powerups als Progression.
-Stand: lauffähiger Gameplay-Prototyp, kein Content-Lock.
+Stand: lauffähiger Prototyp mit Hauptmenü, Pause, Echo-Kompass und
+Fang-Cinematic; kein Content-Lock.
+
+## UI- und Menü-Flow (Stufe 12, 2026-12-06)
+
+- **Hauptmenü** (`scenes/main_menu.tscn`, `run/main_scene`): prozedurale
+  Shader-Skyline (Schwarz/Violett, Maus-Parallaxe), Titel „ECHO /
+  CARTOGRAPH“, primärer Start-Button (`NEUER RUN ›`), Steuerungs-Sheet und
+  Beenden. Start setzt den Run zurück (`run_state.reset_run()`) und lädt
+  Level 1. `MenuAmbiente.wav` läuft als Loop mit Fade-in und fadet beim
+  Start aus. Screenshots: `reports/menu_main.png`, `menu_controls.png`.
+- **Designsystem** (`scenes/menu_style.gd`): eine Quelle für Palette
+  (Near-Black, Violett/Blau, `DANGER`), Fonts (Bahnschrift/Segoe/Cascadia),
+  Panels, Buttons, Keycaps und Motion (Press-Feedback, kurze Tweens).
+  Hauptmenü, Pause, Steuerungs-Sheet, HUD, Game Over und Victory nutzen es.
+- **Pause** (`scenes/pause_menu.tscn`, Layer 10 in beiden Levels): `ESC`
+  öffnet/schließt, pausiert den Tree und zeigt Zeit/Kontakte/Ping-Stacks.
+  Aktionen: Fortsetzen, Level neu laden, Steuerung, Hauptmenü, Beenden.
+  Fokus liegt auf FORTSETZEN, der Zeiger wird dorthin gesetzt; Game-Over-
+  und Victory-Menüs blockieren ESC. Screenshots: `reports/pause_menu.png`,
+  `pause_menu_l2.png`.
+- **Echo-Kompass** (`scenes/echo_compass.gd`, im HUD): erscheint nach jedem
+  Ping für 7 s, Band ±90° um die Blickrichtung, Distanz in m, Azimut in Grad
+  und Rand-Chevron, wenn der Ausgang hinter dem Spieler liegt. Ziel ist die
+  `exit`-Gruppe. Screenshots: `reports/echo_compass.png`,
+  `echo_compass_l2.png`.
+- **Fang-Cinematic** (`scenes/game_over.gd`, `catch_fx.gdshader`): beim
+  Kontakt stürzt der Droid auf die Brust des Spielers, eine eigene
+  Cinematic-Kamera (Wand-Raycast) filmt den Fang, dazu Kamera-Punch,
+  Slow-Mo (`Engine.time_scale` ca. 0,2), Glitch/Scanlines, Letterbox und
+  der Titel „ERWISCHT“. Die Inszenierung läuft in Echtzeit
+  (`Time.get_ticks_msec`), danach folgt das Game-Over-Menü mit Retry
+  (schneller Respawn inkl. Droid-/HUD-Reset), Level neu laden und
+  Hauptmenü. Screenshots: `reports/catch_impact.png`, `catch_clear.png`,
+  `catch_menu.png`, `catch_menu_l2.png`.
 
 ## Gameplay
 
@@ -41,33 +75,39 @@ Stand: lauffähiger Gameplay-Prototyp, kein Content-Lock.
     ignorieren; keine Ketten). Patrol-Memory: IDLE wählt mit 40 % Chance einen
     validierten Wegpunkt nahe der letzten Alert-Position (max 2×).
     Regression: `tests/regression_droid_awareness.gd`.
-  - Catch-reset (prototype rule): touch in `SEEN` (<1.6 m + LOS + |dy| < 2 m, 1.2 s spawn grace) shows game-over menu, fallback respawn headless.
+  - Catch: touch in `SEEN` (<1.6 m + LOS + |dy| < 2 m, 1.2 s spawn grace) startet die Fang-Cinematic (s. UI-Abschnitt), danach das Game-Over-Menü; headless/ohne Droiden greift der direkte Respawn-Fallback.
   - Debug metrics: `get_debug_stats()` → stucks / waypoint_rejects / feeler_turns (`@export debug_log` prints resolves).
      - Navmesh (stage 2, active): `NavigationRegion3D` per level with headless-baked mesh (`assets/nav/L1_navmesh.tres` 627 polys from 275 `-col` bodies, `L2_navmesh.tres` 434 polys from 145; `tools/bake_navmesh.gd`, agent H 2.4 / R 0.6 / climb 0.3). `NavigationAgent3D` child (r 0.5 / h 2.4) drives CHASE/HEARD via `get_next_path_position()` (`use_navmesh = true` on all droids); patrol stays waypoint (`nav_steps` metric proves the split). Fallback = stage-1 behavior. Agent workflow rules: `claude.md`.
   - Level 1: 1 droid, Level 2: 2 droids (`E_Droid_A/B`), all in `echo_receiver`.
 - Exit: `Area3D` at tunnel mouth → `change_scene_to_file` (L1 → L2).
-- HUD (`sonar_hud.tscn`): `SONAR [E]` cooldown bar, `KONTAKTE: n`, `PING +n/7`.
+- HUD (`sonar_hud.tscn`): `SONAR [E]` cooldown bar, `KONTAKTE: n`, `PING +n/7`, Echo-Kompass nach jedem Ping (s. UI-Abschnitt).
 
 ## Controls
 
 - `WASD`: move camera-relative
 - `Shift`: sprint (1.5x, only with movement input)
-- Mouse: look (captured, `ESC` releases, click re-captures)
+- Mouse: look (captured in-game; pause releases the pointer, click re-captures)
 - `Space`: jump
 - `E`: sonar ping
+- `ESC`: Pause öffnen/schließen (Tree pausiert, Zeiger frei)
 
 ## Project layout
 
-- `scenes/level_1.tscn`, `level_2.tscn` — main scenes (`run/main_scene = level_1`)
-- `scenes/player.tscn` / `player.gd` — protagonist, group `player`, `respawn()`
+- `scenes/main_menu.tscn` / `main_menu.gd` — Startmenü (`run/main_scene`), Shader-Skyline, Menümusik, Steuerungs-Sheet
+- `scenes/level_1.tscn`, `level_2.tscn` — Levels (Pause-Menü, HUD, Game Over, Victory)
+- `scenes/player.tscn` / `player.gd` — protagonist, group `player`, `respawn()`, Cinematic-Hooks
 - `scenes/sonar_ping.tscn` / `sonar_ping.gd` — ping, groups `active_ping`, `echo_receiver` scan
 - `scenes/e_droid.tscn` / `droid_ai.gd` — droid, group `echo_receiver`
 - `scenes/ping_powerup.tscn` / `ping_powerup.gd`, `run_state.gd` — powerup stacks
-- `scenes/sonar_hud.tscn`, `ping_marker.gd`, `exit_trigger.gd`, `night_env.tres`
+- `scenes/sonar_hud.tscn` / `sonar_hud.gd`, `echo_compass.gd`, `ping_marker.gd`, `exit_trigger.gd`, `night_env.tres`
+- `scenes/pause_menu.tscn` / `pause_menu.gd` — ESC-Pause, Layer 10
+- `scenes/game_over.tscn` / `game_over.gd`, `catch_fx.gdshader` — Fang-Cinematic + Game-Over-Menü
+- `scenes/victory.tscn` / `victory.gd` — Victory-Menü nach Level 2
+- `scenes/menu_style.gd`, `menu_bg.gdshader`, `controls_overlay.tscn` / `.gd` — UI-Designsystem, Menü-Hintergrund, Steuerungs-Sheet
 - `assets/maps/`: `EchoCart_L1.glb`, `EchoCart_L2.glb`, `D_Protagonist.glb`, `E_Droid.glb`, `FX_SonarPing_Ring.glb`
 - `assets/sky/echo_night.hdr` — night env
-- `assets/audio/` — SFX aus dem 2D-Original (wav, LFS), Helper `scenes/sfx.gd`
-- `tools/` — git-ignored headless verifiers (`verify_droid.gd`: patrol/hearing/vision/catch/L2)
+- `assets/audio/` — SFX aus dem 2D-Original + `MenuAmbiente.wav` (wav, LFS), Helper `scenes/sfx.gd`
+- `tools/` — git-ignored headless verifiers (`verify_stufe1.gd` 13× PASS, `bake_navmesh.gd`, Probe-/Screenshot-Helper)
 
 ## Hitbox-Winding-Fix + Walkproof (2026-10-21)
 
@@ -178,7 +218,7 @@ Droid-Spawns: L1-Plaza 9-m-Roam mit nur Ground <3 m, L2-Slots 4/5 m mit
 
 ## Run / verify
 
-- Godot 4.7, Forward Plus, Jolt Physics, D3D12, MSAA 3D 2x. Open folder in editor and press Play (main scene L1).
+- Godot 4.7, Forward Plus, Jolt Physics, D3D12, MSAA 3D 2x. Open folder in editor and press Play (main scene: Hauptmenü → Level 1).
 - Headless AI check:
   `Godot_v4.7.2-stable_win64_console.exe --headless --path . -s res://tools/verify_stufe1.gd`
   expects 13× `PASS` + `RESULT: OK` (`patrol bewegt`, `stuck-resolves ≤ 3`,
@@ -195,6 +235,9 @@ Droid-Spawns: L1-Plaza 9-m-Roam mit nur Ground <3 m, L2-Slots 4/5 m mit
   `res://tests/regression_sprint.gd` expects 14× `PASS` (3,5/7,5 m/s,
   Sprint-Clip, Walk-Rate, FOV, Ping-im-Sprint + Blowback, Release-Idle);
   `res://tests/regression_droid_pivot.gd` expects 2× `PASS` (Yaw starr).
+- Droid awareness regression:
+  `res://tests/regression_droid_awareness.gd` expects 6× `PASS`
+  (Hearing/Vision/Callouts/Chase-Vorhalt).
 
 ## Development
 
@@ -208,11 +251,12 @@ Droid-Spawns: L1-Plaza 9-m-Roam mit nur Ground <3 m, L2-Slots 4/5 m mit
 - Navmesh baked (stage 2): CHASE/HEARD pathfind around walls and through
   1.6 m doors; patrol stays waypoint-based by design. Stairs/upper floors
   are in the mesh — chase up steps can grind (stuck-resolve catches it).
-  Catch = menu + respawn rules, no full game-over flow.
+  Catch = Fang-Cinematic + Game-Over-Menü (Retry/Reload/Hauptmenü); ohne
+  Droiden/Spieler greift der direkte Respawn-Fallback.
 - Audio (2D-Original, `assets/audio/`): Ping / PingNotReady (Cooldown) /
   Pickup / AlertYellow-Red (HEARD/SEEN, positional) / GameOver / GameWon /
-  LevelTransition. Kein Startmenü → keine Menümusik; Lautstärke noch
-  ungetunt (Playtest).
+  LevelTransition / Walking_Idle, dazu `MenuAmbiente.wav` als Menü-Loop.
+  Lautstärke noch ungetunt (Playtest).
 - L2 buildings have no interiors.
 
 Tech:

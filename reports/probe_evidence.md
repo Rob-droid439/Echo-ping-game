@@ -167,3 +167,28 @@ Bewertung gegen Exits L1 (81.25, 44.2) / L2 (81.9, 110.5):
 - **Abnahme 2026-11-12 (User): „Powerup symbol is great"** → Caveat
   geschlossen; Close-up-Nachweis nicht mehr erforderlich. Sonstige
   Evidenz: Icon-Diff gegen Quelle, Compat mit `run_state.gd`-Stacks.
+
+## 9) Stufe 12: Hauptmenü, Pause, Echo-Kompass, Fang-Cinematic (2026-12-06)
+
+Vier UI-/Polish-Schritte, jeweils committed und gepusht; Verifikation per
+Godot-4.7.2-Run und Screenshots in `reports/`.
+
+- **12a Hauptmenü** (`046564e`): `run/main_scene` = `scenes/main_menu.tscn`;
+  Start → Level 1, `MenuAmbiente.wav` als Loop, Steuerungs-Sheet.
+  Fotos: `menu_main.png`, `menu_controls.png`.
+- **12b Pause** (`100b089`): `pause_menu.tscn` Layer 10 in L1/L2; ESC
+  öffnet/schließt, Tree pausiert, Fokus/Warp auf FORTSETZEN; Hauptmenü-
+  Rückweg in Pause/GameOver/Victory. Fotos: `pause_menu.png`,
+  `pause_menu_l2.png`.
+- **12c Echo-Kompass** (`0e580cb`): HUD-Band nach Ping, 7 s, ±90°,
+  Distanz/Azimut, Rand-Chevron hinter dem Spieler; Ziel ist die
+  `exit`-Gruppe. Fotos: `echo_compass.png` (L1 112 m / AZ 096°),
+  `echo_compass_l2.png` (L2 105 m / AZ 104°).
+- **12d Fang-Cinematic** (`1da986c`): Droiden-Lunge, eigene Kamera mit
+  Wand-Raycast, Kamera-Punch, Slow-Mo, Glitch-/Scanline-Shader, Letterbox,
+  „ERWISCHT“, danach Game-Over-Menü; Retry/Reload/Hauptmenü. Fotos:
+  `catch_impact.png`, `catch_clear.png`, `catch_menu.png`,
+  `catch_menu_l2.png`.
+- Regressionen nach 12d: `regression_droid_awareness`,
+  `regression_droid_pivot`, `regression_m1_door`, `regression_sprint`
+  → `RESULT: OK (0 Fehler)`.
