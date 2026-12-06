@@ -65,6 +65,7 @@ var _bone_forearm: int = -1
 var _spawn_pos := Vector3.ZERO
 var _spawn_yaw := 0.0
 var _excluded: Array = []
+var _control_locked := false
 
 
 func _ready() -> void:
@@ -130,6 +131,8 @@ func _exclude_actors() -> void:
 
 
 func respawn() -> void:
+	set_control_locked(false)
+	reset_cinematic_camera()
 	global_position = _spawn_pos
 	rotation = Vector3(0.0, _spawn_yaw, 0.0)
 	velocity = Vector3.ZERO
@@ -147,6 +150,8 @@ func respawn() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _control_locked:
+		return
 	if event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# ESC is owned by the pause menu (PauseMenu node in every level).
@@ -200,9 +205,58 @@ func is_sprinting() -> bool:
 	return _sprinting
 
 
+## Fang-Cinematic: Eingabe und Bewegung einfrieren, ohne den Tree zu pausieren.
+func set_control_locked(locked: bool) -> void:
+	_control_locked = locked
+	if locked:
+		velocity = Vector3.ZERO
+		_sprinting = false
+		_blowback_t = 0.0
+		_clear_blowback()
+		if _sfx_walk != null and _sfx_walk.playing:
+			_sfx_walk.stop()
+		if _ap != null:
+			_ap.play("D_Anim_Idle")
+
+
+func is_control_locked() -> bool:
+	return _control_locked
+
+
+func get_camera() -> Camera3D:
+	return _cam
+
+
+func get_camera_arm() -> SpringArm3D:
+	return _arm
+
+
+func get_camera_base_fov() -> float:
+	return _base_fov
+
+
+func get_camera_base_offset() -> Vector2:
+	return Vector2(_cam_base_h, 0.0)
+
+
+## Stellt FOV, Roll und Shake-Offsets nach der Cinematic exakt zurueck.
+func reset_cinematic_camera() -> void:
+	if _cam == null:
+		return
+	_cam.fov = _base_fov
+	_cam.h_offset = _cam_base_h
+	_cam.v_offset = 0.0
+	_cam.rotation.z = 0.0
+	if _arm != null:
+		_arm.spring_length = cam_arm_length
+
+
 func _physics_process(delta: float) -> void:
 	_exclude_actors()
 	_ping_left = maxf(0.0, _ping_left - delta)
+	if _control_locked:
+		velocity = Vector3.ZERO
+		return
 	var iv := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_W):
 		iv.y -= 1.0

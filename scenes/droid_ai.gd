@@ -857,10 +857,10 @@ func _sample_free_dir(radius: float, ref := Vector3.ZERO) -> Vector3:
 
 
 func _caught(player: Node3D) -> void:
-	# Fang-Regel: Menue zeigen (Game Over); Fallback = Respawn.
+	# Fang-Regel: Cinematic im Game-Over-Menue; Fallback = Respawn.
 	var menu: Node = get_tree().get_first_node_in_group("game_over")
 	if menu != null and menu.has_method("play_catch_animation"):
-		menu.play_catch_animation()
+		menu.play_catch_animation(self, player)
 		return
 	if player.has_method("respawn"):
 		player.respawn()
