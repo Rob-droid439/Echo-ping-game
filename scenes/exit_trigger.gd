@@ -11,6 +11,7 @@ const SFX_EXIT: AudioStream = preload("res://assets/audio/LevelTransition.wav")
 
 
 func _ready() -> void:
+	add_to_group("exit")
 	body_entered.connect(_on_body_entered)
 
 

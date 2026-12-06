@@ -28,6 +28,9 @@ var _mat2: StandardMaterial3D
 func _ready() -> void:
 	add_to_group("active_ping")
 	_dur = rmax / maxf(expand_speed, 0.01)
+	var hud: Node = get_tree().get_first_node_in_group("sonar_hud")
+	if hud != null and hud.has_method("on_ping"):
+		hud.on_ping(self)
 	_mat1 = (_ring1.get_active_material(0) as StandardMaterial3D).duplicate()
 	_mat2 = (_ring2.get_active_material(0) as StandardMaterial3D).duplicate()
 	_ring1.set_surface_override_material(0, _mat1)
