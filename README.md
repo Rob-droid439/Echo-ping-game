@@ -183,6 +183,15 @@ Player-Spawns beider Level maximal weit vom Exit gerückt:
   `tools/spawn_probe_v2.gd` (Boden-Rays + 8-Richtungs-Freiheits-Scan per
   Level über User-Args), Lane-Trace: `tools/lane_probe.gd`.
 
+## Fassaden (2026-12-15)
+
+- Blender-Quelle: `D:\Dev\Games\EchoCartograph_Source\blender\Cartograph_facades.py`
+- Ziel: hochwertige, leicht abgefallene Cyberpunk-Fassaden in gedecktem Beton-, Stahl-, Anthrazit- und Blaugrauton; keine Neon-/Pastellgrundtöne.
+- PBR-Basis: metrische UVs, separate Beton-/Metall-/Glas-/Türmaterialfamilien und gedimmtes Fensterglas.
+- Verwitterung: Paneel-/Fugenstruktur plus lokalere Regen-, Sockel-, Schmutz- und Rostmasken.
+- Abnutzung wird über Texturmasken gesteuert; Gebäudegeometrie, Türen, Spawns, Kollisionskörper und Navmesh bleiben unverändert.
+- Abnahme: `reports/facade_implementation.md`, `tools/facade_audit.gd`.
+
 ## Collision (Blender → Godot)
 
 Naming in Blender drives the glTF import, no manual work in Godot:
