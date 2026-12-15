@@ -39,7 +39,10 @@ func _physics_process(_delta: float) -> bool:
 			(_droid as Node3D).global_position = Vector3(37.05, 0.13, 16.9)
 			_player.global_position = Vector3(36.4, 0.13, 24.7)
 			_nav0 = int((_droid.call("get_debug_stats") as Dictionary)["nav_steps"])
-			(_player as Node).call("cast_ping")
+		if _frame == 30:
+			# Ping erst nach voller Physics-/Nav-Initialisierung ausloesen.
+			var ping_ok := bool((_player as Node).call("cast_ping"))
+			print("  m1 ping cast=", ping_ok, " player=", _player.global_position)
 		if _frame == 600:
 			var dd: float = (_droid as Node3D).global_position.distance_to(_player.global_position)
 			var st: Dictionary = _droid.call("get_debug_stats")
