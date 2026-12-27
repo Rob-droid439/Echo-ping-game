@@ -107,7 +107,7 @@ Fang-Cinematic; kein Content-Lock.
 - `assets/maps/`: `EchoCart_L1.glb`, `EchoCart_L2.glb`, `D_Protagonist.glb`, `E_Droid.glb`, `FX_SonarPing_Ring.glb`
 - `assets/sky/echo_night.hdr` — night env
 - `assets/audio/` — SFX aus dem 2D-Original + `MenuAmbiente.wav` (wav, LFS), Helper `scenes/sfx.gd`
-- `tools/` — git-ignored headless verifiers (`verify_stufe1.gd` 13× PASS, `bake_navmesh.gd`, Probe-/Screenshot-Helper)
+- `tools/` — git-ignored headless verifiers (`verify_stufe1.gd`, `bake_navmesh.gd`, Probe-/Screenshot-Helper; `facade_audit.gd` ist tracked)
 
 ## Hitbox-Winding-Fix + Walkproof (2026-10-21)
 
@@ -183,14 +183,27 @@ Player-Spawns beider Level maximal weit vom Exit gerückt:
   `tools/spawn_probe_v2.gd` (Boden-Rays + 8-Richtungs-Freiheits-Scan per
   Level über User-Args), Lane-Trace: `tools/lane_probe.gd`.
 
-## Fassaden (2026-12-15)
+## Fassaden (2026-12-27)
 
-- Blender-Quelle: `D:\Dev\Games\EchoCartograph_Source\blender\Cartograph_facades.py`
-- Ziel: hochwertige, leicht abgefallene Cyberpunk-Fassaden in gedecktem Beton-, Stahl-, Anthrazit- und Blaugrauton; keine Neon-/Pastellgrundtöne.
-- PBR-Basis: metrische UVs, separate Beton-/Metall-/Glas-/Türmaterialfamilien und gedimmtes Fensterglas.
-- Verwitterung: Paneel-/Fugenstruktur plus lokalere Regen-, Sockel-, Schmutz- und Rostmasken.
-- Abnutzung wird über Texturmasken gesteuert; Gebäudegeometrie, Türen, Spawns, Kollisionskörper und Navmesh bleiben unverändert.
-- Abnahme: `reports/facade_implementation.md`, `tools/facade_audit.gd`.
+- Blender-Quellen: `D:\Dev\Games\EchoCartograph_Source\blender\Cartograph_facades.py`,
+  `Cartograph_facade_textures.py` (Texturen), `Cartograph_facade_shots.py` (Abnahmekameras).
+- Ziel: hochwertige, leicht gealterte Cyberpunk-Fassaden in gedecktem Beton-, Stahl-,
+  Anthrazit- und Blaugrauton; keine Neon-/Pastellgrundtöne.
+- 504 Fassadenflächen (L1 314, L2 190) nutzen sechs Materialfamilien:
+  `M_Facade_ConcreteNeutral`, `M_Facade_ConcreteWarm`, `M_Facade_MetalDark`,
+  `M_Facade_MetalBlueGray`, `M_Facade_DoorDark`, `M_Facade_GlassDark` (nur L2).
+- PBR-Basis: metrische UVs (`UV_FacadeMeter`, 4-m-Kachel), 11 eigene 512-px-PNGs
+  (Albedo + Normal, Glas ohne Normal-Map) unter `assets/maps/arttex/art_facade_*.png`.
+  Paneel-, Fugen-, Regen-, Sockel- und Rostdetails sind direkt in die Familien-Texturen
+  gebacken; separate `panel`/`damage`-Masken gibt es nicht mehr.
+- Materialaufbau glTF-sicher als Principled/`StandardMaterial3D` mit `doubleSided`
+  und wiederholender Textur; `-col`-Meshes sind sichtbare Fassadenwände, `-colonly`-Proxys
+  blieben unberührt. Gebäudegeometrie, Türen, Exits, Spawns, Kollisionskörper und Navmesh
+  sind unverändert (Node-/Kollisionsmengen identisch zur Baseline).
+- Abnahme: `reports/facade_implementation.md` (Bericht mit 6 Vorher/Nachher-Bildpaaren
+  `reports/facade_{before,after}_*.png`), Audit `tools/facade_audit.gd`
+  (`Godot_v4.7.2-stable_win64_console.exe --headless --path . -s res://tools/facade_audit.gd`
+  erwartet `FACADE_AUDIT_RESULT: OK`, Exitcode 0).
 
 ## Collision (Blender → Godot)
 
@@ -235,9 +248,17 @@ Droid-Spawns: L1-Plaza 9-m-Roam mit nur Ground <3 m, L2-Slots 4/5 m mit
   expects 13× `PASS` + `RESULT: OK` (`patrol bewegt`, `stuck-resolves ≤ 3`,
   `patrol ohne Navmesh`, `roam_radius` per droid, `hearing`, `chase nutzt
   Navmesh-Pfad`, `vision SEEN`, `catch mit LOS`, `l2 patrol`,
-   `l2 hearing`, `l2 chase nutzt Navmesh`). Prints patrol metrics
-   (stucks/rejects/feeler_turns/nav_steps) per level.
-   (Legacy `tools/verify_droid.gd` with 9× `PASS` superseded.)
+  `l2 hearing`, `l2 chase nutzt Navmesh`). Prints patrol metrics
+  (stucks/rejects/feeler_turns/nav_steps) per level.
+  Stand 2026-12-27: 10× PASS, 3× FAIL — alle Funktionsprüfungen PASS, nur die
+  veralteten `roam_radius`-Hardcodes (9,0/4,0/5,0 statt Szene 11,7/5,2/6,5)
+  schlagen fehl (vorbestehende Testdrift, nicht fassadenbedingt).
+  (Legacy `tools/verify_droid.gd` with 9× `PASS` superseded.)
+- Fassaden-Audit:
+  `Godot_v4.7.2-stable_win64_console.exe --headless --path . -s res://tools/facade_audit.gd`
+  expects `FACADE_AUDIT_RESULT: OK`, Exitcode 0 (Surface-Materialien, 512-px-Texturen/
+  Normalen, PBR-/DoubleSided-Einstellungen, metrische UVs, Legacy-Referenzen,
+  Laufzeit-Kollisionen und GLB-`-col`-/`-colonly`-Suffixe; L1 314 / L2 190 Fassadenflächen).
 - Door + catch regression:
   `Godot_v4.7.2-stable_win64_console.exe --headless --path . -s res://tests/regression_m1_door.gd`
   expects 5× `PASS` + `RESULT: OK` (M1-Tür-Chase per Navmesh mit 0 stucks,
